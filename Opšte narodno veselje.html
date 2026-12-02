@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opšte narodno veselje</title>
+<meta name="description" content="Opšte narodno veselje — top-down 2D pixel tuča na svadbi. Mlada je rekla NE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: haotično i duhovito — balkanska svadba kao arkadna igra
+   IDEA: svadbena pozivnica koja se, kad mlada kaže NE, pretvori u arkadni ekran za tuču
+   PICTURE: pixel scena sale: luk od cveća, mladenci, matičar, gosti; posle NE lete stolice, flaše i torta
+   COLOUR+TYPE: mir = krem, roze, zlato; oluja = bordo, crvena, zlato; Pixelify Sans za naslove, Rubik za tekst
+   LAYOUT: lepljiva navigacija, scena u prvom ekranu, trejler, priča, borci, gosti, igra, novosti, prijava; zaseban pogled #tim */
+:root{color-scheme:light;--bg:#f7ecdc;--bg2:#efdcc4;--ink:#3a1f27;--muted:#76575c;--acc:#c8506a;--acc2:#a8741f;--card:#fff8ee;--line:#e0c6a9;--sh:#3a1f27}
+:root.oluja{color-scheme:dark;--bg:#1f0811;--bg2:#2a0b17;--ink:#fbeedd;--muted:#d6b3ab;--acc:#ff3b4e;--acc2:#ffc43d;--card:#300d1b;--line:#5a1a2e;--sh:#000}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip;transition:background-color .8s,color .8s}
+h1,h2,h3,.px{font-family:"Pixelify Sans",monospace;font-weight:700}
+h2{font-size:clamp(32px,4.6vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h3{font-size:22px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px}
+.w{max-width:1180px;margin:0 auto}
+.band{padding:clamp(40px,5vw,80px) max(5vw,16px)}
+.alt{background:var(--bg2);transition:background-color .8s}
+.uvod{color:var(--muted);max-width:62ch;margin:0 0 30px}
+.pix{image-rendering:crisp-edges;image-rendering:pixelated;display:block}
+.napomena{font-size:14px;color:var(--muted);margin-top:18px}
+:root:not(.oluja) .o,.oluja .m{display:none!important}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+
+/* navigacija */
+.nav{position:sticky;top:0;z-index:30;background:#1b0f14;color:#fbeedd;display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:58px;border-bottom:3px solid var(--acc)}
+.brend{display:flex;gap:10px;align-items:center;font:700 19px "Pixelify Sans";color:inherit;text-decoration:none;flex:none}
+.brend .kr{display:none}
+.veze{display:flex;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.veze a{flex:none;color:inherit;text-decoration:none;font:500 16px "Pixelify Sans";padding:0 11px;min-height:48px;display:flex;align-items:center}
+.veze a:hover,.veze a[aria-current]{color:#ffc43d}
+@media(max-width:820px){.brend .du{display:none}.brend .kr{display:inline}}
+
+/* dugmad */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font:600 18px "Pixelify Sans";background:var(--acc);color:#fff;border:3px solid #1b0f14;box-shadow:4px 4px 0 #1b0f14;text-decoration:none;cursor:pointer}
+.btn.sek{background:var(--card);color:var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #1b0f14}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #1b0f14}
+.mini{font:500 16px "Pixelify Sans";min-height:44px;padding:0 14px;background:transparent;color:#fff8ee;border:2px solid #fff8ee;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.mini:hover{background:#fff8ee;color:#1b0f14}
+
+/* hero */
+.hero{text-align:center;padding-top:clamp(22px,3vw,40px)}
+.kicker{font:500 19px/1.3 "Pixelify Sans";color:var(--acc);margin:0}
+h1{font-size:clamp(42px,7.4vw,90px);line-height:1;margin:6px 0 0;color:var(--acc);text-wrap:balance;transition:color .4s}
+.oluja h1{color:var(--acc2);text-shadow:4px 4px 0 var(--acc),8px 8px 0 #000}
+.ekran{position:relative;width:min(100%,980px,max(520px,calc((100svh - 300px)*1.778)));margin:22px auto 0;border:4px solid #1b0f14;box-shadow:8px 8px 0 var(--sh);background:#1b0f14}
+#scena{width:100%;height:auto;aspect-ratio:16/9}
+.dijalog{position:absolute;left:3%;right:3%;bottom:4%;background:rgba(27,15,20,.93);color:#fff8ee;border:3px solid #fff8ee;padding:12px 16px;text-align:left;min-height:104px}
+.dijalog b{font:600 16px "Pixelify Sans";color:#ffc43d;display:block}
+.dijalog p{font:500 19px/1.35 "Pixelify Sans";margin:2px 0 10px;min-height:1.35em}
+.dd{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:820px){.dijalog{position:static;border:0;border-top:3px solid #fff8ee}}
+.pod{max-width:62ch;margin:20px auto 0;color:var(--muted)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.tresi{animation:tresi .55s steps(11)}
+@keyframes tresi{0%,100%{transform:none}10%{transform:translate(-9px,4px)}20%{transform:translate(8px,-6px)}30%{transform:translate(-7px,-3px)}40%{transform:translate(9px,5px)}50%{transform:translate(-5px,6px)}60%{transform:translate(6px,-4px)}70%{transform:translate(-4px,2px)}80%{transform:translate(3px,-3px)}90%{transform:translate(-2px,1px)}}
+#ne{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:700 clamp(110px,32vw,340px)/1 "Pixelify Sans";color:#ff3b4e;text-shadow:10px 10px 0 #000;opacity:0;z-index:50}
+#ne.ne-go{animation:ne 1s steps(8) forwards}
+@keyframes ne{0%{opacity:1;transform:scale(2.6)}35%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.1)}}
+
+/* kartice */
+.kar{background:var(--card);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--sh);padding:20px;transition:background-color .8s}
+.pl{background:var(--bg2);display:grid;place-items:center;padding:14px;border:3px solid var(--ink)}
+.uloga{font:500 15px "Pixelify Sans";color:var(--acc);margin:0 0 8px}
+.mreza{display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+
+/* trejler */
+.tv{position:relative;aspect-ratio:16/9;border:4px solid #1b0f14;box-shadow:8px 8px 0 var(--sh);background:#160610;overflow:hidden}
+.tv canvas,.tv iframe,.tv video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px)}
+.tv-nat{position:absolute;left:0;right:0;top:9%;text-align:center;font:700 clamp(22px,4vw,44px) "Pixelify Sans";color:#fbeedd;text-shadow:3px 3px 0 #ff3b4e;z-index:1;animation:trep 1.2s steps(2) infinite}
+@keyframes trep{50%{opacity:.35}}
+
+/* priča */
+.price{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.price .pl{min-height:150px;grid-auto-flow:column;gap:8px;margin-bottom:16px}
+
+/* borci */
+.borci{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.borac{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.borac.izabran{outline:4px solid var(--acc2);outline-offset:4px}
+.stat{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:10px;font:500 15px "Pixelify Sans";margin-bottom:6px}
+.seg,.pips{display:grid;gap:3px}
+.seg{grid-template-columns:repeat(10,1fr)}
+.seg i,.pips i{height:12px;background:var(--line)}
+.seg i.on{background:var(--acc)}
+.potez{margin:14px 0 16px;font-size:16px}
+@media(max-width:520px){.borac{grid-template-columns:1fr}.borac .pl{justify-self:stretch}}
+
+/* gosti */
+.gost .pl{margin-bottom:14px;min-height:150px}
+.gost p:not(.uloga){font-size:16px}
+.opas{display:grid;grid-template-columns:auto 110px;gap:10px;align-items:center;font:500 14px "Pixelify Sans";margin-top:auto}
+.pips{grid-template-columns:repeat(5,1fr)}
+.pips i.on{background:var(--acc2)}
+.gost{display:flex;flex-direction:column}
+.jos{border-style:dashed;box-shadow:none;display:flex;flex-direction:column;justify-content:center}
+
+/* igra */
+.ft .ik{height:84px;display:flex;align-items:flex-end;margin-bottom:12px}
+.ft p{color:var(--muted);font-size:16px}
+
+/* novosti */
+.dnevnik article{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 24px;padding:20px 0;border-top:3px solid var(--line)}
+.dnevnik .kad{font:600 18px "Pixelify Sans";color:var(--acc);white-space:nowrap}
+@media(max-width:600px){.dnevnik article{grid-template-columns:1fr}}
+
+/* prijava */
+.forma{display:flex;gap:12px;flex-wrap:wrap;max-width:600px}
+.forma input{flex:1 1 260px;font:16px Rubik,sans-serif;min-height:48px;padding:0 14px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+#poruka{min-height:1.6em;margin-top:12px;font-weight:500}
+
+/* tim */
+.tim-h h1{font-size:clamp(38px,5.4vw,60px);color:var(--ink);text-shadow:none}
+.clan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+.clan ul{margin:0 0 10px;padding-left:20px;font-size:16px}
+.etape{font:500 14px "Pixelify Sans";color:var(--muted);margin:0}
+.prog{height:22px;border:3px solid var(--ink);background:var(--card);margin:10px 0 6px;max-width:520px}
+.prog i{display:block;height:100%;background:var(--acc2)}
+.hr{list-style:none;margin:0;padding:0;border-left:4px solid var(--ink);margin-left:10px}
+.hr li{position:relative;display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:4px 22px;padding:16px 0 16px 26px}
+.hr li::before{content:"";position:absolute;left:-14px;top:22px;width:24px;height:24px;background:var(--card);border:4px solid var(--ink)}
+.hr li.gotovo::before{background:var(--acc2)}
+.hr li.u-toku::before{background:var(--acc)}
+.hr .kad{font:600 19px/1.3 "Pixelify Sans";white-space:nowrap;padding-top:2px}
+.hr p{margin:0 0 4px}
+.hr .ko{font-size:14px;color:var(--muted)}
+.chip{display:inline-block;font:500 13px/1 "Pixelify Sans";padding:5px 8px;border:2px solid var(--ink);vertical-align:middle;margin-left:6px;white-space:nowrap}
+.gotovo .chip{background:var(--acc2);color:#1b0f14;border-color:#1b0f14}
+.u-toku .chip{background:var(--acc);color:#fff;border-color:#1b0f14}
+@media(max-width:600px){.hr li{grid-template-columns:1fr}.clan{grid-template-columns:1fr}}
+
+footer{background:#1b0f14;color:#e9d6c8;padding:32px max(5vw,16px);font-size:15px}
+footer .w{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:#ffc43d}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tresi,#ne.ne-go,.tv-nat{animation:none}body,.alt,.kar{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Glavna navigacija">
+  <a class="brend" href="#pocetna"><canvas class="pix" data-lik="srce" data-ol="srce2" data-s="3" aria-hidden="true"></canvas><span class="du">Opšte narodno veselje</span><span class="kr">ONV</span></a>
+  <div class="veze">
+    <a href="#trejler">Trejler</a><a href="#prica">Priča</a><a href="#borci">Likovi</a><a href="#gosti">Gosti</a><a href="#igra">Igra</a><a href="#novosti">Novosti</a><a href="#tim" id="nav-tim">Tim i hronologija</a>
+  </div>
+</nav>
+
+<main id="v-pocetna">
+  <header class="hero band alt" id="pocetna">
+    <p class="kicker"><span class="m">Srdačno vas pozivamo na venčanje godine</span><span class="o">Rekla je NE.</span></p>
+    <h1 id="naslov">Opšte narodno veselje</h1>
+    <div class="ekran" id="ekran">
+      <canvas id="scena" class="pix" width="256" height="144" role="img" aria-label="Pixel scena venčanja: mladenci ispod cvetnog luka, matičar i gosti"></canvas>
+      <div class="dijalog" aria-live="polite">
+        <b id="ko">Matičar</b>
+        <p id="rec"></p>
+        <div class="dd">
+          <button class="mini m" id="dalje">Dalje ▸</button>
+          <button class="mini m" id="preskoci">Preskoči do odgovora</button>
+          <a class="mini o" href="#borci">Izaberi borca ▸</a>
+          <button class="mini o" id="ponovi">Ponovi venčanje</button>
+        </div>
+      </div>
+    </div>
+    <p class="pod"><span class="m">Mlada i Mladoženja · subota u 17h · sala „Zlatni prsten“. Ceremonija je u toku — skroluj na sopstveni rizik.</span><span class="o">Top-down 2D tuča u kojoj igraš kao mlada ili mladoženja. Protiv tebe je svako ko je dobio pozivnicu.</span></p>
+    <div class="cta o"><a class="btn" href="#borci">Izaberi borca</a><a class="btn sek" href="#trejler">Pogledaj trejler</a></div>
+  </header>
+
+  <section class="band" id="trejler">
+    <div class="w">
+      <h2>Trejler</h2>
+      <p class="uvod">Trejler je u izradi. Čim snimimo prvu pravu tuču, biće ovde.</p>
+      <div class="tv" id="tv-box">
+        <div class="tv-nat">TREJLER USKORO</div>
+        <canvas id="tv" class="pix" width="160" height="90" aria-label="Mladoženja protiv mlade — privremena slika dok trejler ne bude gotov"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="prica">
+    <div class="w">
+      <h2>Priča</h2>
+      <p class="uvod">Tri stotine zvanica, dva orkestra, torta na pet spratova. Sve je bilo savršeno — tačno do jednog pitanja.</p>
+      <div class="price">
+        <div><div class="pl"><canvas class="pix" data-lik="mladozenja" data-uvek="mirno" data-s="4"></canvas><canvas class="pix" data-lik="mlada" data-uvek="mirno" data-s="4"></canvas></div>
+          <h3>Najlepši dan.</h3><p>Matičar pita ono što pita svaki put. Svi znaju odgovor. Kamere su spremne.</p></div>
+        <div><div class="pl"><canvas class="pix" data-lik="mlada" data-uvek="ljut" data-s="4"></canvas><span class="px" style="font-size:44px;color:var(--acc)">NE!</span></div>
+          <h3>Jedna reč.</h3><p>Mlada odgovara. Pogrešno. Sala zanemi na tačno jednu sekundu.</p></div>
+        <div><div class="pl"><canvas class="pix" data-lik="svekrva" data-uvek="ljut" data-s="4"></canvas><canvas class="pix" data-lik="kum" data-uvek="ljut" data-s="4"></canvas><canvas class="pix" data-lik="ujka" data-uvek="ljut" data-s="4"></canvas></div>
+          <h3>Opšte narodno veselje.</h3><p>Lete stolice, flaše i tanjiri. Ti si mlada ili mladoženja, a protiv tebe je cela svadba.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="borci">
+    <div class="w">
+      <h2><span class="m">Mladenci</span><span class="o">Izaberi borca</span></h2>
+      <p class="uvod">Dva lika, dve strane iste katastrofe. Svako ima svoj stil borbe i svoj specijalni potez.</p>
+      <div class="borci" id="borci-lista"></div>
+    </div>
+  </section>
+
+  <section class="band alt" id="gosti">
+    <div class="w">
+      <h2><span class="m">Lista zvanica</span><span class="o">Gosti koji te jure</span></h2>
+      <p class="uvod">Svaki gost se bije na svoj način. Upoznaj ih sad, dok se još smeju.</p>
+      <div class="mreza" id="gosti-lista"></div>
+    </div>
+  </section>
+
+  <section class="band" id="igra">
+    <div class="w">
+      <h2><span class="m">Program večeri</span><span class="o">Šta te čeka</span></h2>
+      <p class="uvod">Klasična top-down 2D tuča u pixel stilu — sa svim što ide uz pravu svadbu.</p>
+      <div class="mreza" id="igra-lista"></div>
+      <p class="napomena">Igra je u fazi koncepta — sve ovde je plan i može da se promeni.</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="novosti">
+    <div class="w">
+      <h2>Dnevnik razvoja</h2>
+      <div class="dnevnik" id="dnevnik"></div>
+    </div>
+  </section>
+
+  <section class="band" id="prati">
+    <div class="w">
+      <h2>Prati razvoj</h2>
+      <p class="uvod">Ostavi e-mail i javićemo ti kad izađe trejler i prva verzija za igranje.</p>
+      <form class="forma" id="forma" novalidate>
+        <label class="px" for="email" style="position:absolute;left:-9999px">E-mail adresa</label>
+        <input id="email" type="email" placeholder="tvoj@email.com" autocomplete="email" required>
+        <button class="btn" type="submit">Javite mi</button>
+      </form>
+      <p id="poruka" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<main id="v-tim" hidden>
+  <header class="band alt tim-h">
+    <div class="w">
+      <h1>Tim i hronologija</h1>
+      <p class="uvod" style="margin-top:14px">Opšte narodno veselje je školski projekat. Ovde piše ko je šta radio i kojim redom je projekat nastajao.</p>
+      <div class="prog" role="img" id="prog-bar"><i id="prog"></i></div>
+      <p class="px" id="prog-tekst"></p>
+    </div>
+  </header>
+  <section class="band">
+    <div class="w">
+      <h2>Ko je šta radio</h2>
+      <div class="mreza" id="tim-lista" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))"></div>
+      <p class="napomena">Imena, uloge i doprinosi su primer — zamenite ih pravim podacima u nizu TIM na vrhu skripte.</p>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="w">
+      <h2>Hronologija</h2>
+      <p class="uvod">Etape projekta od ideje do predaje. Sve posle 2. decembra 2026. je plan.</p>
+      <ol class="hr" id="hrono"></ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="w">
+    <span>© 2026 Opšte narodno veselje · školski projekat</span>
+    <span><a href="#pocetna">Početna</a> · <a href="#tim">Tim i hronologija</a></span>
+  </div>
+</footer>
+<div id="ne" aria-hidden="true">NE!</div>
+
+<script>
+{
+/* ================= PODEŠAVANJA — menjajte ovde ================= */
+// Link ka trejleru: YouTube adresa ili putanja do video fajla (npr. 'video/trejler.mp4').
+// Dok je prazno, prikazuje se privremena animacija "TREJLER USKORO".
+const TREJLER = '';
+
+// Članovi tima: ime, uloga, boje pixel avatara i šta je ko uradio.
+const TIM = [
+  {ime:'Član tima 1', uloga:'Vođa projekta i dizajn igre', boje:{H:'#2a1a12',C:'#a32035',D:'#6e1424'}, doprinos:['Osmislio/la osnovnu ideju i pravila igre','Vodi podelu zadataka i rokove']},
+  {ime:'Član tima 2', uloga:'Programiranje', boje:{H:'#e0a02a',C:'#2b4a7a',D:'#1c3152'}, doprinos:['Bira alat (engine) za izradu igre','Prototip kretanja i borbe']},
+  {ime:'Član tima 3', uloga:'Pixel art i animacija', boje:{H:'#6b3b8a',C:'#2a8f8a',D:'#1d6662'}, doprinos:['Izgled likova: mlada, mladoženja i gosti','Animacije udaraca i bacanja predmeta']},
+  {ime:'Član tima 4', uloga:'Web sajt i dokumentacija', boje:{H:'#3a2414',C:'#6b7552',D:'#4a5238'}, doprinos:['Struktura i sadržaj web sajta','Funkcionalni i nefunkcionalni zahtevi']}
+];
+
+// Hronologija: status je 'gotovo', 'u-toku' ili 'plan'; ko = redni brojevi članova iz TIM (od 0).
+const HRONO = [
+  {kad:'Novembar 2026', sta:'Ideja', opis:'Rođen koncept: venčanje, mlada kaže „NE“ i počinje tuča sa svim gostima.', status:'gotovo', ko:[0,1,2,3]},
+  {kad:'Novembar 2026', sta:'Osnovna pravila igre', opis:'Top-down 2D tuča u pixel stilu; igra se kao mlada ili mladoženja.', status:'gotovo', ko:[0,1]},
+  {kad:'2. decembar 2026', sta:'Prva verzija sajta', opis:'Scena venčanja, mesto za trejler, likovi, gosti i stranica tima.', status:'gotovo', ko:[3]},
+  {kad:'Decembar 2026', sta:'Projektna dokumentacija', opis:'Opis problema, funkcionalni i nefunkcionalni zahtevi.', status:'u-toku', ko:[0,3]},
+  {kad:'Januar 2027', sta:'Likovi i pixel art', opis:'Pravi sprajtovi za mladu, mladoženju i goste umesto privremenih.', status:'plan', ko:[2]},
+  {kad:'Februar 2027', sta:'Prototip borbe', opis:'Kretanje, udarci i bacanje predmeta u jednoj sali.', status:'plan', ko:[1]},
+  {kad:'Mart 2027', sta:'Gosti i lokacije', opis:'Ponašanje neprijatelja, šator, kafana, dvorište i parking.', status:'plan', ko:[1,2]},
+  {kad:'April 2027', sta:'Trejler', opis:'Snimanje trejlera i postavljanje na sajt.', status:'plan', ko:[2,3]},
+  {kad:'Maj 2027', sta:'Testiranje i predaja', opis:'Ispravke, završna dokumentacija i predaja projekta.', status:'plan', ko:[0,1,2,3]}
+];
+/* ================================================================ */
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+const SMANJENO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const BORCI=[
+  {id:'mlada', ime:'Mlada', opis:'Rekla je NE i ne povlači reč. Brza, precizna i rešena da izađe iz sale — makar preko svih gostiju.', potez:'Buket od bodlji — baca buket koji omami svakog ko pokuša da ga uhvati.', stat:{Snaga:6,Brzina:9,Bes:8}},
+  {id:'mladozenja', ime:'Mladoženja', opis:'Ostavljen pred oltarom, pred tri stotine ljudi. Sporiji, ali svaki udarac nosi godinu dana planiranja ove svadbe.', potez:'Prsten bumerang — prsten mu više ne treba, pa ga baca. I uvek mu se vrati.', stat:{Snaga:9,Brzina:5,Bes:10}}
+];
+const GOSTI=[
+  {id:'kum', ime:'Kum', uloga:'Svedok na venčanju', opis:'Bio je svedok venčanja. Sad će biti svedok tvog poraza. Naočare ne skida ni u tuči.', op:4},
+  {id:'svekrva', ime:'Svekrva', uloga:'Majka mladoženje', opis:'Znala je od prvog dana. I reći će ti to — lično, glasno i papučom.', op:5},
+  {id:'ujka', ime:'Pijani ujka', uloga:'Rod po majci', opis:'Treća flaša rakije, nula sumnje. Bori se stilom koji niko ne razume, pa ni on.', op:3},
+  {id:'harmonikas', ime:'Harmonikaš', uloga:'Orkestar', opis:'Ne prestaje da svira ni kad lete stolice. Svaki udarac pada u ritmu kola.', op:3},
+  {id:'trubac', ime:'Trubač', uloga:'Orkestar', opis:'Najglasniji čovek u sali. Ako ga čuješ iza sebe, već je kasno.', op:4},
+  {id:'tetka', ime:'Tetka sa kamerom', uloga:'Nezvanični snimatelj', opis:'Snima sve. Tvoj pad će biti na internetu pre nego što udariš o pod.', op:2}
+];
+const IGRA=[
+  {ik:'stolica', s:5, n:'Sve je oružje', o:'Stolice, flaše rakije, tanjiri, pa i torta. Ako može da se podigne, može i da se baci.'},
+  {ik:'torta', s:5, n:'Sala je arena', o:'Svadbeni šator, kafana, dvorište i parking ispred sale — svaka lokacija ima svoje zamke.'},
+  {ik:'flasa', s:7, n:'Gosti sa karakterom', o:'Svekrva napada papučom, trubač decibelima, a ujka — nepredvidivo.'},
+  {ik:'tanjir', s:6, n:'Pogled odozgo', o:'Slobodno kretanje kroz salu: izbegavaj gužvu i ne dozvoli da te opkole.'}
+];
+const DNEVNIK=[
+  {kad:'2. decembar 2026', n:'Sajt je živ', o:'Postavili smo prvu verziju sajta. Grafika je privremena — pravi likovi stižu uskoro.'},
+  {kad:'Novembar 2026', n:'Rođena je ideja', o:'Mlada kaže NE, sala eksplodira. Odatle krećemo.'}
+];
+const STATUS={'gotovo':'Završeno','u-toku':'U toku','plan':'Planirano'};
+
+/* ---------- pixel sprajtovi (jedan izvor za ceo sajt) ---------- */
+const SABLONI={
+  telo:['................','.....KKKKKK.....','....KHHHHHHK....','...KHHHHHHHHK...','...KHSSSSSSHK...','...KSSESSESSK...','...KSSSSSSSSK...','...KSSSMMSSSK...','....KSSSSSSK....','.....KSSSSK.....','...KCCWTTWCCK...','..KCCCWTTWCCCK..','..KCCCCTTCCCCK..','..KCCCCCCCCCCK..','..KCCCCCCCCCCK..','..KSDDDDDDDDSK..','...KPPPPPPPPK...','...KPPPKKPPPK...','...KPPK..KPPK...','...KPPK..KPPK...','...KPPK..KPPK...','..KBBBK..KBBBK..','..KKKKK..KKKKK..','................'],
+  mlada:['.....VVVVVV.....','....VKKKKKKV....','...VKHHHHHHKV...','..VKHHHHHHHHKV..','..VKHSSSSSSHKV..','..VKSSESSESSKV..','..VKSSSSSSSSKV..','..VKHSSMMSSHKV..','..VKHKSSSSKHKV..','..VVKHKSSKHKVV..','..VVKWWWWWWKVV..','..VKWWWWWWWWKV..','..VKWWWWWWWWKV..','..VKSWWWWWWSKV..','...KWWRRRRWWK...','...KWWRGGRWWK...','..KWWWWWWWWWWK..','..KWWWWWWWWWWK..','.KWWWWWWWWWWWWK.','.KWWWLWWWWLWWWK.','KWWWWWWWWWWWWWWK','KWLWWWLWWWLWWWLK','KKKKKKKKKKKKKKKK','................'],
+  stolica:['.KKKKKKKK.','.KYwwwwYK.','.KwYwwYwK.','.KwwYYwwK.','.KwwwwwwK.','.KKKKKKKK.','KYYYYYYYYK','KKKKKKKKKK','.KK....KK.','.KK....KK.','.KK....KK.','.KK....KK.'],
+  flasa:['.KYK.','.KGK.','.KGK.','KGGGK','KGwGK','KGwGK','KGGGK','KGGGK','KKKKK'],
+  tanjir:['..KKKK..','.KwwwwK.','KwwllwwK','.KKKKKK.'],
+  torta:['.....YY.....','.....KK.....','...KKKKKK...','...KwwwwK...','..KKKKKKKK..','..KwRwwRwK..','..KwwwwwwK..','.KKKKKKKKKK.','.KwwRwwRwwK.','.KwwwwwwwwK.','KKKKKKKKKKKK'],
+  srce:['.RR.RR.','RRRRRRR','RRRRRRR','.RRRRR.','..RRR..','...R...'],
+  srce2:['.RR.RR.','RRRKRRR','RRKRRRR','.RRKRR.','..KRR..','...R...']
+};
+const LICE={telo:1,mlada:1};
+const OSNOVA={K:'#1b0f14',E:'#1b0f14',S:'#f2c39b',M:'#a8433f',W:'#fffaf0',B:'#1b0f14',Y:'#ffc43d',G:'#2f7d3a',R:'#d7263d',N:'#e0566a',L:'#8fd3e8',l:'#d9cfc0',w:'#ffffff',V:'rgba(255,255,255,.75)'};
+const LJUT=[[4,'.....KK..KK.....'],[7,'.......KK.......']];
+const DODACI={
+  cvet:[[11,'....R'],[12,'....G']],
+  naocare:[[5,'....KLKKKKLK....']],
+  nos:[[6,'.......NN.......']],
+  flasa:[[10,'..............Y.'],[11,'..............G.'],[12,'.............GG.'],[13,'.............GG.'],[14,'.............GG.'],[15,'.............GG.']],
+  harmonika:[[11,'...KKKKKKKKKK...'],[12,'...KYwRwRwRwK...'],[13,'...KRwRwRwRwK...'],[14,'...KYwRwRwRwK...'],[15,'...SKKKKKKKKS...']],
+  truba:[[6,'...............Y'],[7,'........YYYYYYYY'],[8,'...............Y']],
+  kamera:[[4,'.....KKKKKR.....'],[5,'....KKKLLKKK....'],[6,'....KKKLLKKK....'],[7,'.....KKKKKK.....']],
+  biseri:[[10,'.....wwwwww.....']]
+};
+const LIKOVI={
+  mlada:{t:'mlada',p:{H:'#5a2a1c',L:'#e3d5c2',R:'#e05a77',G:'#5f9a4e'}},
+  mladozenja:{t:'telo',p:{H:'#2a1a12',C:'#262a3e',D:'#171a29',T:'#c8283d',P:'#262a3e',B:'#0e0e14'},o:['cvet']},
+  maticar:{t:'telo',p:{H:'#c9c9c9',C:'#4b3b5a',D:'#33283f',T:'#d9a441',P:'#33283f'}},
+  kum:{t:'telo',p:{H:'#3b2a1a',C:'#6b7552',D:'#4a5238',T:'#d9a441',P:'#4a5238'},o:['naocare','cvet']},
+  svekrva:{t:'telo',p:{H:'#b9b2cc',C:'#7a2e6e',D:'#55204d',W:'#7a2e6e',T:'#7a2e6e',P:'#7a2e6e',B:'#3b1030'},o:['biseri']},
+  ujka:{t:'telo',p:{H:'#e7b68d',S:'#e7b68d',C:'#8a5a2b',D:'#5e3c1c',T:'#c8283d',P:'#3d3d4a',W:'#f0e6d0'},o:['nos','flasa']},
+  harmonikas:{t:'telo',p:{H:'#1a1a1a',C:'#2b4a7a',D:'#1c3152',T:'#d9a441',P:'#1d1d26'},o:['harmonika']},
+  trubac:{t:'telo',p:{H:'#3a2414',C:'#1f5b5b',D:'#143d3d',T:'#d9a441',P:'#1d1d26'},o:['truba']},
+  tetka:{t:'telo',p:{H:'#e0702a',C:'#2a8f8a',D:'#1d6662',W:'#2a8f8a',T:'#2a8f8a',P:'#2a8f8a',B:'#5a2a1c'},o:['kamera']},
+  stolica:{t:'stolica'},flasa:{t:'flasa'},tanjir:{t:'tanjir'},torta:{t:'torta'},srce:{t:'srce'},srce2:{t:'srce2'}
+};
+TIM.forEach((m,i)=>{LIKOVI['clan'+i]={t:'telo',p:Object.assign({T:'#ffc43d',P:'#2a2a33'},m.boje)}});
+
+const kes={};
+function sprajt(id,ljut){
+  const L=LIKOVI[id]; ljut=!!(ljut&&LICE[L.t]);
+  const k=id+(ljut?'!':''); if(kes[k]) return kes[k];
+  const mapa=SABLONI[L.t].map(r=>r.split(''));
+  const prekrij=lista=>lista.forEach(([r,s])=>[...s].forEach((ch,i)=>{if(ch!=='.') mapa[r][i]=ch}));
+  if(ljut) prekrij(LJUT);
+  (L.o||[]).forEach(d=>prekrij(DODACI[d]));
+  const p=Object.assign({},OSNOVA,L.p||{});
+  const c=document.createElement('canvas'); c.width=mapa[0].length; c.height=mapa.length;
+  const x=c.getContext('2d');
+  mapa.forEach((red,y)=>red.forEach((ch,xx)=>{if(ch!=='.'&&p[ch]){x.fillStyle=p[ch];x.fillRect(xx,y,1,1)}}));
+  return kes[k]=c;
+}
+let oluja=false;
+function nacrtajSve(){
+  $$('canvas[data-lik]').forEach(c=>{
+    const u=c.dataset.uvek, lj=u?u==='ljut':oluja;
+    const id=oluja&&c.dataset.ol?c.dataset.ol:c.dataset.lik;
+    const s=sprajt(id,lj);
+    c.width=s.width; c.height=s.height;
+    const x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); x.drawImage(s,0,0);
+    if(c.dataset.s) c.style.width=s.width*c.dataset.s+'px';
+  });
+}
+
+/* ---------- bitmap slova za NE! i VS ---------- */
+const SLOVA={N:['1001','1101','1011','1001','1001'],E:['111','100','110','100','111'],'!':['1','1','1','0','1'],V:['101','101','101','101','010'],S:['111','100','111','001','111']};
+function pisi(x,str,px,py,s,boja){x.fillStyle=boja;for(const ch of str){const G=SLOVA[ch];G.forEach((r,j)=>[...r].forEach((b,i)=>{if(b==='1')x.fillRect(px+i*s,py+j*s,s,s)}));px+=(G[0].length+1)*s}}
+
+/* ---------- scena venčanja ---------- */
+const cv=$('#scena'), g=cv.getContext('2d');
+const W=256,H=144;
+let t=0, blic=0, letece=[];
+const latice=Array.from({length:28},(_,i)=>({x:Math.random()*W,y:Math.random()*H,b:i%3}));
+const SALA=[['tetka',18],['svekrva',42],['kum',66],['ujka',174],['harmonikas',198],['trubac',222]];
+
+function luk(S){
+  g.fillStyle=S?'#4a2a1a':'#a77b52'; g.fillRect(98,36,4,64); g.fillRect(154,36,4,64);
+  const boje=S?['#7a1f33','#4d1426','#5e2b1d']:['#e8a0a8','#fff6ea','#7fae6a'];
+  for(let i=0;i<=24;i++){
+    if(S&&i%4===1) continue;
+    const a=Math.PI*i/24, x=Math.round(128+28*Math.cos(a))-2, y=Math.round(36-24*Math.sin(a))-2;
+    g.fillStyle=boje[i%3]; g.fillRect(x,y,4,4);
+  }
+  for(let y=40;y<96;y+=7){g.fillStyle=boje[(y>>3)%3]; g.fillRect(97,y,6,3); if(!S||y%2) g.fillRect(153,y,6,3)}
+}
+function stolovi(S){
+  [[0,112],[216,112]].forEach(([x,y],i)=>{
+    g.fillStyle='#1b0f14'; g.fillRect(x+4,y,32,14); g.fillRect(x+8,y+14,2,12); g.fillRect(x+30,y+14,2,12);
+    g.fillStyle='#fff6ea'; g.fillRect(x+5,y+1,30,12);
+    g.fillStyle=S?'#d7263d':'#e8a0a8'; g.fillRect(x+5,y+10,30,2);
+    if(S){g.fillStyle='#a3172a'; g.fillRect(x+12,y+4,3,2); g.fillRect(x+24,y+6,4,2)}
+    if(i===0){ if(!S) g.drawImage(sprajt('torta'),x+10,y-11); g.drawImage(sprajt('flasa'),x+26,y-9) }
+    else { g.drawImage(sprajt('flasa'),x+10,y-9); if(!S) g.drawImage(sprajt('flasa'),x+18,y-9); g.drawImage(sprajt('tanjir'),x+24,y-4) }
+  });
+}
+function crtajScenu(){
+  const S=oluja, a=!SMANJENO;
+  g.fillStyle=S?'#3a0d1c':'#f6e7d2'; g.fillRect(0,0,W,88);
+  g.fillStyle=S?'#4a1124':'#ecd6bb';
+  for(let y=16,r=0;y<84;y+=10,r++) for(let x=(r%2)*5;x<W;x+=10) g.fillRect(x,y,2,2);
+  g.fillStyle=S?'#24070f':'#d9b48a'; g.fillRect(0,84,W,4);
+  g.fillStyle=S?'#2a0a14':'#c99a6b'; g.fillRect(0,88,W,56);
+  g.fillStyle=S?'#3a0f1f':'#b5865a'; for(let y=94;y<H;y+=8) g.fillRect(0,y,W,1);
+  g.fillStyle=S?'#5e1020':'#c8506a'; g.fillRect(108,88,40,56);
+  g.fillStyle=S?'#5a1a2e':'#cdb79c'; for(let x=0;x<W;x++) g.fillRect(x,6+Math.round(3*Math.sin(x/16)),1,1);
+  for(let x=6;x<W;x+=12){
+    const y=7+Math.round(3*Math.sin(x/16));
+    g.fillStyle=S?(((x>>2)+(t>>2))%2?'#ff3b4e':'#ffc43d'):(((x>>2)+(t>>4))%4?'#ffd98a':'#fffbe8');
+    g.fillRect(x-1,y,3,3);
+  }
+  luk(S);
+  const lik=(id,x,y)=>g.drawImage(sprajt(id,S),Math.round(x),Math.round(y));
+  const skok=(i,b)=>a?(S?-Math.abs(Math.sin(t/5+i))*b:(((t>>4)+i)%7===0?-1:0)):0;
+  const dx=i=>S&&a?Math.sin(t/7+i)*3:0;
+  lik('maticar',120,S?76:68);
+  g.fillStyle='#6b4428'; g.fillRect(116,80,24,20); g.fillStyle='#8a5a36'; g.fillRect(114,78,28,3); g.fillStyle='#1b0f14'; g.fillRect(114,81,28,1);
+  lik('mladozenja',104+dx(1),76+skok(1,4));
+  lik('mlada',136+dx(2),76+skok(2,5));
+  SALA.forEach(([id,x],i)=>lik(id,x+dx(i*2),82+skok(i+3,6)));
+  stolovi(S);
+  if(S){
+    if(a&&t%10===0){
+      const lv=Math.random()<.5, k=['stolica','flasa','tanjir','torta'][Math.random()*4|0];
+      letece.push({k,x:lv?-10:W+10,y:40+Math.random()*50,vx:(lv?1:-1)*(1.4+Math.random()*1.6),vy:-1.4-Math.random()*1.4,r:0,vr:(Math.random()-.5)*.4});
+    }
+    letece.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=p.vr;const s=sprajt(p.k);g.save();g.translate(p.x|0,p.y|0);g.rotate(p.r);g.drawImage(s,-(s.width>>1),-(s.height>>1));g.restore()});
+    letece=letece.filter(p=>p.y<H+20&&p.x>-30&&p.x<W+30);
+    if(!a||(t>>3)%4){
+      g.fillStyle='#1b0f14'; g.fillRect(140,54,28,16); g.fillRect(145,70,3,3);
+      g.fillStyle='#ffffff'; g.fillRect(141,55,26,14); g.fillRect(146,69,1,2);
+      pisi(g,'NE!',144,57,2,'#d7263d');
+    }
+    if(a){g.fillStyle='rgba(215,38,61,'+(.05+.05*Math.sin(t/6))+')'; g.fillRect(0,0,W,H)}
+  } else {
+    latice.forEach((p,i)=>{
+      if(a){p.y+=.3; p.x+=Math.sin(t/25+i)*.3; if(p.y>H){p.y=-2;p.x=Math.random()*W}}
+      g.fillStyle=p.b?'#e07f93':'#f2b8c2'; g.fillRect(p.x|0,p.y|0,2,2);
+    });
+  }
+  if(blic>0){g.fillStyle='rgba(255,59,78,'+(blic*.6)+')'; g.fillRect(0,0,W,H); blic-=.04}
+}
+
+/* ---------- trejler ---------- */
+const tvBox=$('#tv-box');
+const yt=TREJLER.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+if(yt) tvBox.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'" title="Trejler — Opšte narodno veselje" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+else if(TREJLER){tvBox.innerHTML='<video controls preload="metadata"></video>'; tvBox.querySelector('video').src=TREJLER}
+const tv=$('#tv'), tg=tv?tv.getContext('2d'):null;
+function crtajTV(){
+  tg.fillStyle='#160610'; tg.fillRect(0,0,160,90); tg.fillStyle='#2a0b17'; tg.fillRect(0,64,160,26);
+  tg.fillStyle='rgba(255,196,61,.09)';
+  [[38,14,62],[122,98,146]].forEach(([v,l,d])=>{tg.beginPath();tg.moveTo(v,0);tg.lineTo(l,70);tg.lineTo(d,70);tg.closePath();tg.fill()});
+  const b=i=>SMANJENO?0:-Math.abs(Math.sin(t/6+i))*4;
+  tg.drawImage(sprajt('mladozenja',true),30,44+b(0)); tg.drawImage(sprajt('mlada',true),114,44+b(2));
+  if(SMANJENO||(t>>4)%2) pisi(tg,'VS',70,46,3,'#ffc43d');
+}
+
+/* ---------- dijalog i oluja ---------- */
+const REPLIKE=[
+  ['Matičar','Dragi gosti, okupili smo se danas da proslavimo ljubav.'],
+  ['Matičar','Da li ti, Mlado, uzimaš Mladoženju za svog supruga?'],
+  ['Mlada','...'],
+  ['Mlada','NE!']
+];
+let li=0, ci=0, tajmer;
+const ko=$('#ko'), rec=$('#rec');
+function kucaj(){
+  const [k,tekst]=REPLIKE[li]; ko.textContent=k;
+  if(tekst==='NE!'){rec.textContent=tekst; return pocniOluju()}
+  ci=SMANJENO?tekst.length:ci+1; rec.textContent=tekst.slice(0,ci);
+  tajmer=setTimeout(ci<tekst.length?kucaj:dalje, ci<tekst.length?32:(tekst==='...'?1500:1700));
+}
+function dalje(){
+  if(oluja) return; clearTimeout(tajmer);
+  const tekst=REPLIKE[li][1];
+  if(ci<tekst.length){ci=tekst.length; rec.textContent=tekst; tajmer=setTimeout(dalje,1000); return}
+  li=Math.min(li+1,REPLIKE.length-1); ci=0; kucaj();
+}
+function tresi(el){el.classList.remove('tresi'); void el.offsetWidth; el.classList.add('tresi')}
+function pocniOluju(){
+  if(oluja) return; oluja=true; clearTimeout(tajmer);
+  root.classList.add('oluja'); blic=1; letece=[];
+  ko.textContent='Mlada'; rec.textContent='NE!';
+  nacrtajSve();
+  if(SMANJENO){crtajScenu(); if(tg) crtajTV()}
+  else {const ne=$('#ne'); ne.classList.remove('ne-go'); void ne.offsetWidth; ne.classList.add('ne-go'); tresi($('#ekran')); tresi($('#naslov'))}
+  tajmer=setTimeout(()=>{ko.textContent='Cela sala'; rec.textContent='Opšte narodno veselje je počelo. Svi su protiv tebe.'},1500);
+}
+function ponovi(){
+  clearTimeout(tajmer); oluja=false; root.classList.remove('oluja'); letece=[]; li=0; ci=0;
+  nacrtajSve(); if(SMANJENO){crtajScenu(); if(tg) crtajTV()}
+  $('#pocetna').scrollIntoView(); tajmer=setTimeout(kucaj,500);
+}
+$('#dalje').addEventListener('click',dalje);
+$('#preskoci').addEventListener('click',()=>{clearTimeout(tajmer); li=REPLIKE.length-1; kucaj()});
+$('#ponovi').addEventListener('click',ponovi);
+
+/* ---------- sadržaj ---------- */
+$('#borci-lista').innerHTML=BORCI.map(b=>`<article class="kar borac" id="b-${b.id}">
+  <div class="pl"><canvas class="pix" data-lik="${b.id}" data-s="7"></canvas></div>
+  <div><h3>${b.ime}</h3><p>${b.opis}</p>
+  ${Object.entries(b.stat).map(([k,v])=>`<div class="stat"><span>${k}</span><span class="seg" role="img" aria-label="${k}: ${v} od 10">${'<i class="on"></i>'.repeat(v)}${'<i></i>'.repeat(10-v)}</span></div>`).join('')}
+  <p class="potez"><b>Specijalni potez:</b> ${b.potez}</p>
+  <button class="btn" data-bira="${b.id}" aria-pressed="false">Izaberi: ${b.ime}</button></div></article>`).join('');
+$('#gosti-lista').innerHTML=GOSTI.map(x=>`<article class="kar gost"><div class="pl"><canvas class="pix" data-lik="${x.id}" data-s="5"></canvas></div>
+  <h3>${x.ime}</h3><p class="uloga">${x.uloga}</p><p>${x.opis}</p>
+  <div class="opas"><span>Opasnost</span><span class="pips" role="img" aria-label="Opasnost ${x.op} od 5">${'<i class="on"></i>'.repeat(x.op)}${'<i></i>'.repeat(5-x.op)}</span></div></article>`).join('')
+  +`<article class="kar jos"><h3>I još 294 zvanice</h3><p>Komšije, kumovi kumova, deca koja trče između stolova i konobar koji je samo hteo da posluži supu. Svi su dobili pozivnicu.</p></article>`;
+$('#igra-lista').innerHTML=IGRA.map(f=>`<div class="ft"><div class="ik"><canvas class="pix" data-lik="${f.ik}" data-s="${f.s}"></canvas></div><h3>${f.n}</h3><p>${f.o}</p></div>`).join('');
+$('#dnevnik').innerHTML=DNEVNIK.map(d=>`<article><span class="kad">${d.kad}</span><div><h3>${d.n}</h3><p>${d.o}</p></div></article>`).join('');
+$('#tim-lista').innerHTML=TIM.map((m,i)=>{
+  const n=HRONO.filter(h=>h.ko.includes(i)).length;
+  return `<article class="kar clan"><div class="pl"><canvas class="pix" data-lik="clan${i}" data-uvek="mirno" data-s="4"></canvas></div>
+  <div><h3>${m.ime}</h3><p class="uloga">${m.uloga}</p><ul>${m.doprinos.map(d=>`<li>${d}</li>`).join('')}</ul><p class="etape">Učestvuje u ${n} od ${HRONO.length} etapa</p></div></article>`;
+}).join('');
+$('#hrono').innerHTML=HRONO.map(h=>`<li class="${h.status}"><span class="kad">${h.kad}</span><div><h3>${h.sta}<span class="chip">${STATUS[h.status]}</span></h3><p>${h.opis}</p><p class="ko">${h.ko.map(i=>TIM[i]?TIM[i].ime:'').join(', ')}</p></div></li>`).join('');
+const gotovo=HRONO.filter(h=>h.status==='gotovo').length;
+$('#prog').style.width=Math.round(gotovo/HRONO.length*100)+'%';
+$('#prog-bar').setAttribute('aria-label',`Završeno ${gotovo} od ${HRONO.length} etapa`);
+$('#prog-tekst').textContent=`Završeno ${gotovo} od ${HRONO.length} etapa`;
+
+/* izbor borca */
+function izaberi(id){
+  $$('.borac').forEach(a=>{const da=a.id==='b-'+id; a.classList.toggle('izabran',da); const b=a.querySelector('[data-bira]'); b.setAttribute('aria-pressed',da); b.textContent=da?'Izabran borac ✓':'Izaberi: '+BORCI.find(x=>x.id===b.dataset.bira).ime});
+  try{localStorage.setItem('onv-borac',id)}catch(e){}
+}
+$('#borci-lista').addEventListener('click',e=>{const b=e.target.closest('[data-bira]'); if(b) izaberi(b.dataset.bira)});
+try{const s=localStorage.getItem('onv-borac'); if(s&&BORCI.some(b=>b.id===s)) izaberi(s)}catch(e){}
+
+/* prijava */
+$('#forma').addEventListener('submit',e=>{
+  e.preventDefault(); const v=$('#email').value.trim(), p=$('#poruka');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){p.textContent='Upiši ispravnu e-mail adresu.'; return}
+  p.textContent='Hvala! Lista još nije povezana sa servisom za slanje, pa se adresa za sada nigde ne čuva.';
+  $('#email').value='';
+});
+
+/* pogledi: #tim ili početna */
+function ruta(){
+  const h=location.hash.slice(1), tim=h==='tim';
+  $('#v-pocetna').hidden=tim; $('#v-tim').hidden=!tim;
+  if(tim){$('#nav-tim').setAttribute('aria-current','page'); window.scrollTo(0,0)}
+  else {$('#nav-tim').removeAttribute('aria-current'); const el=h&&document.getElementById(h); if(el) el.scrollIntoView()}
+}
+addEventListener('hashchange',ruta); ruta();
+
+/* animacija i okidač oluje */
+const vid={sc:true,tv:false};
+new IntersectionObserver(es=>es.forEach(e=>{
+  vid.sc=e.isIntersecting;
+  if(!oluja&&e.intersectionRatio<.35&&e.boundingClientRect.top<0&&!$('#v-pocetna').hidden) pocniOluju();
+}),{threshold:[0,.35,.7]}).observe($('#pocetna'));
+if(tv) new IntersectionObserver(es=>es.forEach(e=>{vid.tv=e.isIntersecting})).observe(tv);
+
+nacrtajSve(); crtajScenu(); if(tg) crtajTV();
+let zadnje=0;
+function petlja(ts){
+  requestAnimationFrame(petlja);
+  if(ts-zadnje<33) return; zadnje=ts; t++;
+  if(vid.sc) crtajScenu();
+  if(vid.tv&&tg) crtajTV();
+}
+if(!SMANJENO) requestAnimationFrame(petlja);
+tajmer=setTimeout(kucaj,700);
+}
+</script>
+</body>
+</html>
