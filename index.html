@@ -286,27 +286,27 @@ footer a{color:#ffc43d}
 /* ================= PODEŠAVANJA — menjajte ovde ================= */
 // Link ka trejleru: YouTube adresa ili putanja do video fajla (npr. 'video/trejler.mp4').
 // Dok je prazno, prikazuje se privremena animacija "TREJLER USKORO".
-const TREJLER = '';
+const TREJLER = 'https://youtu.be/KOlszkLqKKE?si=ka4JOP3lbq0cwuZw';
 
 // Članovi tima: ime, uloga, boje pixel avatara i šta je ko uradio.
 const TIM = [
-  {ime:'Član tima 1', uloga:'Vođa projekta i dizajn igre', boje:{H:'#2a1a12',C:'#a32035',D:'#6e1424'}, doprinos:['Osmislio/la osnovnu ideju i pravila igre','Vodi podelu zadataka i rokove']},
-  {ime:'Član tima 2', uloga:'Programiranje', boje:{H:'#e0a02a',C:'#2b4a7a',D:'#1c3152'}, doprinos:['Bira alat (engine) za izradu igre','Prototip kretanja i borbe']},
-  {ime:'Član tima 3', uloga:'Pixel art i animacija', boje:{H:'#6b3b8a',C:'#2a8f8a',D:'#1d6662'}, doprinos:['Izgled likova: mlada, mladoženja i gosti','Animacije udaraca i bacanja predmeta']},
-  {ime:'Član tima 4', uloga:'Web sajt i dokumentacija', boje:{H:'#3a2414',C:'#6b7552',D:'#4a5238'}, doprinos:['Struktura i sadržaj web sajta','Funkcionalni i nefunkcionalni zahtevi']}
+  {ime:'Miloš Lazić', uloga:'Programiranje', boje:{H:'#2a1a12',C:'#a32035',D:'#6e1424'}, doprinos:['Bira okruženje za izradu igre','Programira kretanje, borbe i osobine karaktera']},
+  {ime:'Jovan Maksimović', uloga:'Web sajt i audio', boje:{H:'#e0a02a',C:'#2b4a7a',D:'#1c3152'}, doprinos:['Struktura i sadržaj web sajta','Izrada muzike i glasovne glume']},
+  {ime:'Dušan Milić', uloga:'Pixel art i animacija', boje:{H:'#6b3b8a',C:'#2a8f8a',D:'#1d6662'}, doprinos:['Izgled likova: mlada, mladoženja i gosti','Animacije udaraca i bacanja predmeta']},
+  {ime:'Stefan Juruković', uloga:'Vođa tima, pomoćni programer, dokumentacija', boje:{H:'#3a2414',C:'#6b7552',D:'#4a5238'}, doprinos:['Osmislio osnovnu ideju, vodi podelu zadatka i rokove','Pomaže Milošu','Funkcionalni i nefunkcionalni zahtevi']}
 ];
 
 // Hronologija: status je 'gotovo', 'u-toku' ili 'plan'; ko = redni brojevi članova iz TIM (od 0).
 const HRONO = [
-  {kad:'Novembar 2026', sta:'Ideja', opis:'Rođen koncept: venčanje, mlada kaže „NE“ i počinje tuča sa svim gostima.', status:'gotovo', ko:[0,1,2,3]},
+  {kad:'Novembar 2026', sta:'Ideja', opis:'Osmišljen koncept: venčanje, mlada kaže „NE“ i počinje tuča sa svim gostima.', status:'gotovo', ko:[0,1,2,3]},
   {kad:'Novembar 2026', sta:'Osnovna pravila igre', opis:'Top-down 2D tuča u pixel stilu; igra se kao mlada ili mladoženja.', status:'gotovo', ko:[0,1]},
   {kad:'2. decembar 2026', sta:'Prva verzija sajta', opis:'Scena venčanja, mesto za trejler, likovi, gosti i stranica tima.', status:'gotovo', ko:[3]},
   {kad:'Decembar 2026', sta:'Projektna dokumentacija', opis:'Opis problema, funkcionalni i nefunkcionalni zahtevi.', status:'u-toku', ko:[0,3]},
-  {kad:'Januar 2027', sta:'Likovi i pixel art', opis:'Pravi sprajtovi za mladu, mladoženju i goste umesto privremenih.', status:'plan', ko:[2]},
-  {kad:'Februar 2027', sta:'Prototip borbe', opis:'Kretanje, udarci i bacanje predmeta u jednoj sali.', status:'plan', ko:[1]},
-  {kad:'Mart 2027', sta:'Gosti i lokacije', opis:'Ponašanje neprijatelja, šator, kafana, dvorište i parking.', status:'plan', ko:[1,2]},
-  {kad:'April 2027', sta:'Trejler', opis:'Snimanje trejlera i postavljanje na sajt.', status:'plan', ko:[2,3]},
-  {kad:'Maj 2027', sta:'Testiranje i predaja', opis:'Ispravke, završna dokumentacija i predaja projekta.', status:'plan', ko:[0,1,2,3]}
+  {kad:'Decembar 2027', sta:'Likovi i pixel art', opis:'Pravi sprajtovi za mladu, mladoženju i goste umesto privremenih.', status:'plan', ko:[2]},
+  {kad:'Januar 2027', sta:'Prototip borbe', opis:'Kretanje, udarci i bacanje predmeta u jednoj sali.', status:'plan', ko:[1]},
+  {kad:'Januar 2027', sta:'Gosti i lokacije', opis:'Ponašanje neprijatelja, šator, kafana, dvorište i parking.', status:'plan', ko:[1,2]},
+  {kad:'Februar 2027', sta:'Trejler', opis:'Snimanje trejlera i postavljanje na sajt.', status:'plan', ko:[2,3]},
+  {kad:'Mart 2027', sta:'Testiranje i predaja', opis:'Ispravke, završna dokumentacija i predaja projekta.', status:'plan', ko:[0,1,2,3]}
 ];
 /* ================================================================ */
 
