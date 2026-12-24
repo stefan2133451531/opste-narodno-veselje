@@ -227,6 +227,23 @@ footer a{color:#ffc43d}
     </div>
   </section>
 
+  <section class="band alt" id="preuzmi">
+    <div class="w">
+      <h2>Igraj demo</h2>
+      <p class="uvod" id="demo-status">Demo uskoro stiže.</p>
+      <div id="demo-okvir" style="max-width:960px;margin:20px auto"></div>
+      <p><a class="btn" id="demo-skini" href="ONV_demo.zip" download hidden>Preuzmi za Windows</a></p>
+    </div>
+    <script>
+    (async()=>{const ima=async u=>{try{return (await fetch(u,{method:'HEAD'})).ok}catch(e){return false}};
+      const st=document.getElementById('demo-status');
+      if(await ima('igra/index.html')){st.textContent='Klikni u prozor igre da počneš.';
+        document.getElementById('demo-okvir').innerHTML='<iframe src="igra/index.html" title="Demo igra" allowfullscreen style="width:100%;aspect-ratio:16/10;border:2px solid var(--line)"></iframe>';}
+      if(await ima('ONV_demo.zip')){document.getElementById('demo-skini').hidden=false;if(st.textContent.includes('uskoro'))st.textContent='Demo je spreman za preuzimanje.';}
+    })();
+    </script>
+  </section>
+
   <section class="band alt" id="novosti">
     <div class="w">
       <h2>Dnevnik razvoja</h2>
